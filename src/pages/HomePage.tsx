@@ -1,0 +1,322 @@
+import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import LoadingText from '../components/LoadingText';
+import OutputSection from '../components/OutputSection';
+import type { DiagramType } from '../lib/diagramTypes';
+import '../styles/HomePage.css';
+
+type InputMode = 'text' | 'file';
+type Phase = 'input' | 'loading' | 'output';
+
+const MAX_FILES = 5;
+const API_URL = '/api/generate';
+
+const DIAGRAM_TYPES: { id: DiagramType; label: string; icon: string; description: string }[] = [
+    {
+        id: 'class',
+        label: 'Class',
+        icon: '◫',
+        description: 'Mostra la struttura statica del codice — classi, attributi, metodi e relazioni tra di essi. Il più comune per codice orientato agli oggetti.',
+    },
+    {
+        id: 'sequence',
+        label: 'Sequence',
+        icon: '⇄',
+        description: 'Rappresenta il flusso dinamico delle chiamate tra oggetti nel tempo. Utile per capire come i componenti interagiscono durante l\'esecuzione.',
+    },
+    {
+        id: 'flowchart',
+        label: 'Flowchart',
+        icon: '⬡',
+        description: 'Visualizza la logica del codice attraverso condizioni, cicli e diramazioni. Più leggibile per chi non conosce UML.',
+    },
+    {
+        id: 'component',
+        label: 'Component',
+        icon: '⬢',
+        description: 'Visione ad alto livello dell\'architettura con moduli e dipendenze. Ideale per progetti strutturati in layer o microservizi.',
+    },
+];
+
+function readFileContent(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error(`Errore lettura file: ${file.name}`));
+        reader.readAsText(file);
+    });
+}
+
+export default function HomePage() {
+    const [phase, setPhase] = useState<Phase>('input');
+    const [activeTab, setActiveTab] = useState<InputMode>('text');
+    const [codeText, setCodeText] = useState('');
+    const [droppedFiles, setDroppedFiles] = useState<File[]>([]);
+    const [isDragging, setIsDragging] = useState(false);
+    const [mermaidCode, setMermaidCode] = useState<string | null>(null);
+    const [docText, setDocText] = useState<string | null>(null);
+    const [selectedDiagram, setSelectedDiagram] = useState<DiagramType>('class');
+    const [descKey, setDescKey] = useState(0);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const addFiles = (incoming: FileList | File[]) => {
+        const arr = Array.from(incoming);
+        setDroppedFiles(prev => {
+            const combined = [...prev, ...arr];
+            const unique = combined.filter(
+                (f, i, self) => self.findIndex(x => x.name === f.name) === i
+            );
+            return unique.slice(0, MAX_FILES);
+        });
+    };
+
+    const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = () => setIsDragging(false);
+
+    const handleDrop = (e: DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        setIsDragging(false);
+        addFiles(e.dataTransfer.files);
+    };
+
+    const handleFileInput = (e: ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files) addFiles(e.target.files);
+    };
+
+    const removeFile = (name: string) => {
+        setDroppedFiles(prev => prev.filter(f => f.name !== name));
+    };
+
+    const handleSelectDiagram = (type: DiagramType) => {
+        setSelectedDiagram(type);
+        setDescKey(k => k + 1);
+    };
+
+    const handleGenerate = async () => {
+        setPhase('loading');
+        setErrorMsg(null);
+
+        try {
+            let body: Record<string, unknown>;
+
+            if (activeTab === 'text') {
+                body = { code: codeText, diagramType: selectedDiagram };
+            } else {
+                const filesContent = await Promise.all(
+                    droppedFiles.map(async f => ({
+                        name: f.name,
+                        content: await readFileContent(f),
+                    }))
+                );
+                body = { files: filesContent, diagramType: selectedDiagram };
+            }
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            });
+
+            if (!response.ok) {
+                const err = await response.json();
+                throw new Error(err.error ?? 'Errore dal server');
+            }
+
+            const data = await response.json();
+            setMermaidCode(data.mermaid);
+            setDocText(data.doc);
+            setPhase('output');
+
+        } catch (err) {
+            const message = err instanceof Error ? err.message : 'Errore sconosciuto';
+            setErrorMsg(message);
+            setPhase('input');
+        }
+    };
+
+    const handleReset = () => {
+        setPhase('input');
+        setMermaidCode(null);
+        setDocText(null);
+        setCodeText('');
+        setDroppedFiles([]);
+        setErrorMsg(null);
+    };
+
+    const isGenerateDisabled = activeTab === 'text' ? !codeText.trim() : droppedFiles.length === 0;
+    const selectedType = DIAGRAM_TYPES.find(d => d.id === selectedDiagram)!;
+
+    return (
+        <main>
+            <header className="hero">
+                <span className="hero-badge">
+                    ✦ Powered by <span className="badge-brand">OpenAI</span> & <span className="badge-brand">Mermaid</span>
+                </span>
+                <h1 className="hero-title">
+                    Code to <em>UML Diagram</em>
+                </h1>
+                <p className="hero-sub">
+                    Inserisci il tuo codice o carica fino a 5 file. Verrà generato il codice <strong>Mermaid</strong> e una documentazione automatica della struttura.
+                </p>
+            </header>
+
+            {phase === 'input' && (
+                <section className="input-section phase-enter">
+                    <div className="tab-bar">
+                        <button
+                            className={`tab-btn ${activeTab === 'text' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('text')}
+                        >
+                            <span className="tab-icon">{'<>'}</span> Inserisci codice
+                        </button>
+                        <button
+                            className={`tab-btn ${activeTab === 'file' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('file')}
+                        >
+                            <span className="tab-icon">↑</span> Carica file
+                        </button>
+                    </div>
+
+                    <div className="panel">
+                        {activeTab === 'text' && (
+                            <>
+                                <label className="panel-label">
+                                    Il tuo codice
+                                    <span className="panel-hint">Supporta qualsiasi linguaggio</span>
+                                </label>
+                                <textarea
+                                    className="code-input"
+                                    placeholder={`// Incolla qui il tuo codice\nfunction example() {\n  return 42;\n}`}
+                                    value={codeText}
+                                    onChange={(e) => setCodeText(e.target.value)}
+                                    rows={10}
+                                    spellCheck={false}
+                                />
+                            </>
+                        )}
+
+                        {activeTab === 'file' && (
+                            <>
+                                <label className="panel-label">
+                                    Carica i file sorgente
+                                    <span className="panel-hint">max {MAX_FILES} file · .ts .py .java .js .go…</span>
+                                </label>
+
+                                {droppedFiles.length < MAX_FILES && (
+                                    <div
+                                        className={`drop-zone ${isDragging ? 'dragging' : ''}`}
+                                        onDragOver={handleDragOver}
+                                        onDragLeave={handleDragLeave}
+                                        onDrop={handleDrop}
+                                        onClick={() => fileInputRef.current?.click()}
+                                    >
+                                        <input
+                                            ref={fileInputRef}
+                                            type="file"
+                                            multiple
+                                            accept=".ts,.tsx,.js,.jsx,.py,.java,.go,.rs,.cs,.cpp,.c,.rb,.php,.swift,.kt"
+                                            style={{ display: 'none' }}
+                                            onChange={handleFileInput}
+                                        />
+                                        <div className="drop-prompt">
+                                            <span className="drop-icon">⤓</span>
+                                            <p className="drop-text">
+                                                Trascina qui i file<br />
+                                                <span>oppure clicca per selezionarli</span>
+                                            </p>
+                                            {droppedFiles.length > 0 && (
+                                                <span className="drop-counter">
+                                                    {droppedFiles.length}/{MAX_FILES} file caricati
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {droppedFiles.length > 0 && (
+                                    <ul className="file-list">
+                                        {droppedFiles.map(file => (
+                                            <li key={file.name} className="file-list-item">
+                                                <span className="file-icon">◈</span>
+                                                <span className="file-name">{file.name}</span>
+                                                <span className="file-size">
+                                                    {(file.size / 1024).toFixed(1)} KB
+                                                </span>
+                                                <button
+                                                    className="file-remove"
+                                                    onClick={() => removeFile(file.name)}
+                                                >
+                                                    ✕
+                                                </button>
+                                            </li>
+                                        ))}
+                                        {droppedFiles.length >= MAX_FILES && (
+                                            <li className="file-list-limit">
+                                                Limite di {MAX_FILES} file raggiunto
+                                            </li>
+                                        )}
+                                    </ul>
+                                )}
+                            </>
+                        )}
+
+                        <div className="diagram-type-selector">
+                            <label className="panel-label">
+                                Tipo di diagramma
+                            </label>
+                            <div className="diagram-type-buttons">
+                                {DIAGRAM_TYPES.map(type => (
+                                    <button
+                                        key={type.id}
+                                        className={`diagram-type-btn ${selectedDiagram === type.id ? 'active' : ''}`}
+                                        onClick={() => handleSelectDiagram(type.id)}
+                                    >
+                                        <span className="diagram-type-icon">{type.icon}</span>
+                                        {type.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <p key={descKey} className="diagram-type-description">
+                                {selectedType.description}
+                            </p>
+                        </div>
+
+                        {errorMsg && (
+                            <p className="error-msg">⚠ {errorMsg}</p>
+                        )}
+                    </div>
+
+                    <button
+                        className="generate-btn"
+                        onClick={handleGenerate}
+                        disabled={isGenerateDisabled}
+                    >
+                        Genera {selectedType.label} Diagram →
+                    </button>
+                </section>
+            )}
+
+            {phase === 'loading' && (
+                <div className="loading-container phase-enter">
+                    <div className="loading-squares">
+                        <span /><span /><span />
+                    </div>
+                    <LoadingText />
+                </div>
+            )}
+
+            {phase === 'output' && mermaidCode && (
+                <OutputSection
+                    mermaidCode={mermaidCode}
+                    docText={docText ?? ''}
+                    diagramType={selectedDiagram}
+                    onReset={handleReset}
+                />
+            )}
+        </main>
+    );
+}

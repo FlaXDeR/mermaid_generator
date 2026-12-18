@@ -1,0 +1,405 @@
+/* OutputSection.css */
+
+.output-section {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.output-grid {
+    display: grid;
+    grid-template-columns: 408px 1.8fr 408px;
+    gap: 20px;
+    align-items: start;
+    width: 100%;
+}
+
+.output-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* card codice — viola */
+.code-card {
+    border-color: #4a3fa0;
+}
+
+.code-card .card-header {
+    background: #1a1640;
+    border-bottom-color: #4a3fa0;
+}
+
+.code-card .card-title {
+    background: #7c6fff;
+}
+
+.code-card .card-btn {
+    color: #7c6fff;
+    border-color: #7c6fff;
+}
+
+.code-card .card-btn:hover {
+    background: #2a2260;
+}
+
+.code-card .card-btn.success {
+    color: #7c6fff;
+    border-color: #7c6fff;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+}
+
+.card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-title {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: var(--accent);
+    padding: 5px 12px;
+    border-radius: 8px;
+}
+
+.diagram-type-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 10px;
+    border-radius: 8px;
+    opacity: 0.8;
+}
+
+/* card diagramma — azzurro */
+.diagram-card {
+    border-color: var(--accent);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+}
+
+.diagram-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.diagram-card .card-header {
+    background: #0d1e35;
+    border-bottom-color: var(--accent);
+}
+
+.diagram-card .card-title {
+    background: var(--accent);
+}
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.card-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.card-btn:hover {
+    background: var(--accent-dim);
+}
+
+.card-btn.success {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.card-btn.download {
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--accent);
+}
+
+.card-btn.download:hover {
+    background: var(--accent-dim);
+}
+
+.card-btn.skip-btn {
+    color: #7c6fff;
+    border-color: #7c6fff;
+    animation: skipPulse 1.5s ease-in-out infinite;
+}
+
+.card-btn.skip-btn:hover {
+    background: #2a2260;
+}
+
+.code-block {
+    margin: 0;
+    padding: 20px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: var(--text-code);
+    white-space: pre-wrap;
+    word-break: break-word;
+    height: 576px;
+    max-height: 576px;
+    overflow-y: auto;
+}
+
+.cursor {
+    display: inline-block;
+    color: #7c6fff;
+    animation: blink 0.8s step-end infinite;
+    margin-left: 1px;
+}
+
+/* wrapper relativo — contiene bottoni zoom fissi + area scrollabile */
+.diagram-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 576px;
+}
+
+/* bottoni zoom — ancorati al wrapper, non entrano nello scroll */
+.zoom-controls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.zoom-controls.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.zoom-btn {
+    width: 32px;
+    height: 32px;
+    background: rgba(14, 17, 23, 0.88);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1;
+}
+
+.zoom-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+}
+
+/* area scrollabile — separata dai bottoni */
+.diagram-area {
+    flex: 1;
+    height: 576px;
+    max-height: 576px;
+    overflow: auto;
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+.diagram-placeholder {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    opacity: 0.4;
+    margin: auto;
+}
+
+/* wrapper interno scalato — le sue dimensioni reali permettono lo scroll */
+.diagram-scroll-inner {
+    transform-origin: top left;
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.diagram-svg {
+    display: block;
+}
+
+.diagram-svg svg {
+    background: transparent !important;
+    display: block;
+}
+
+/* card documentazione — verde */
+.doc-card {
+    border-color: #1e5c4a;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s 0.2s ease, transform 0.5s 0.2s ease;
+    pointer-events: none;
+}
+
+.doc-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.doc-card .card-header {
+    background: #0f2420;
+    border-bottom-color: #1e5c4a;
+}
+
+.doc-title {
+    background: #2a9d7a;
+}
+
+.card-btn.doc-copy-btn {
+    color: #2a9d7a;
+    border-color: #2a9d7a;
+}
+
+.card-btn.doc-copy-btn:hover {
+    background: #0f2420;
+}
+
+.card-btn.doc-success {
+    color: #2a9d7a;
+    border-color: #2a9d7a;
+}
+
+.card-btn.download-doc {
+    color: #2a9d7a;
+    background: transparent;
+    border: 1px solid #2a9d7a;
+}
+
+.card-btn.download-doc:hover {
+    background: #0f2420;
+}
+
+.doc-body {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 576px;
+    max-height: 576px;
+    overflow-y: auto;
+}
+
+/* stili markdown nella documentazione */
+.doc-body h2 {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 8px;
+    margin-bottom: 4px;
+}
+
+.doc-body p {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text-primary);
+}
+
+.doc-body strong {
+    color: #2a9d7a;
+    font-weight: 600;
+}
+
+.doc-body ul {
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.doc-body li {
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-primary);
+}
+
+.output-footer {
+    display: flex;
+    justify-content: flex-start;
+    padding-top: 4px;
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+}
+
+.reset-btn {
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    color: #0e1117;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(77, 159, 255, 0.3);
+    transition: opacity 0.2s, transform 0.15s;
+}
+
+.reset-btn:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+
+@keyframes skipPulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.55; }
+}

@@ -1,0 +1,64 @@
+{
+  "name": "mermaid_generator",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Web app that turns source code into Mermaid UML diagrams and technical documentation using an LLM.",
+  "keywords": [
+    "mermaid",
+    "uml",
+    "diagram-generator",
+    "llm",
+    "openai",
+    "react",
+    "express",
+    "typescript"
+  ],
+  "author": "FlaXDeR",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FlaXDeR/mermaid_generator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FlaXDeR/mermaid_generator/issues"
+  },
+  "homepage": "https://github.com/FlaXDeR/mermaid_generator#readme",
+  "type": "module",
+  "scripts": {
+    "dev:frontend": "vite",
+    "dev:backend": "tsx watch backend/src/server.ts",
+    "build": "tsc -b && vite build",
+    "build:backend": "tsc -p backend/tsconfig.json",
+    "start:backend": "node backend/dist/server.js",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "mermaid": "^11.14.0",
+    "openai": "^6.37.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-markdown": "^10.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.12.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^10.2.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "tsx": "^4.21.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.58.2",
+    "vite": "^8.0.10"
+  }
+}
